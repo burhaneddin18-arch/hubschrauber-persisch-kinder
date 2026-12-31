@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>🚁 3D Hubschrauber</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(160deg, #0a1628 0%, #1a237e 50%, #0d47a1 100%);
+      color: white;
+      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      touch-action: none;
+      overflow: hidden;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.3rem; }
+    .sub { opacity: 0.7; margin-bottom: 1.5rem; }
+    #status {
+      font-size: 1.1rem; font-weight: 600;
+      padding: 0.6rem 1.4rem; border-radius: 999px;
+      background: rgba(255,255,255,0.12); margin-bottom: 1.4rem;
+    }
+    #status.ok { background: #2e7d32; box-shadow: 0 0 18px rgba(46,125,50,0.5); }
+    #status.error { background: #c62828; }
+    #startBtn {
+      font-size: 1.3rem; font-weight: 700;
+      padding: 1rem 2.2rem; border: none; border-radius: 1.1rem;
+      background: linear-gradient(180deg, #ffb74d, #f57c00);
+      color: #1a1200; box-shadow: 0 8px 22px rgba(245,124,0,0.4);
+      cursor: pointer;
+    }
+    #startBtn:active { transform: scale(0.96); }
+    .hints {
+      margin-top: 1.8rem; max-width: 300px; font-size: 0.92rem;
+      line-height: 1.5; opacity: 0.85;
+      background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 1rem;
+    }
+    .hints strong { color: #ffd54f; }
+    .live { margin-top: 1.2rem; font-size: 0.8rem; opacity: 0.55; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <h1>🚁 3D Hubschrauber</h1>
+  <div class="sub">Persische Buchstaben sammeln</div>
+  <div id="status">Verbinde…</div>
+  <button id="startBtn">Sensoren starten</button>
+  <div class="hints">
+    <strong>Steuerung:</strong><br>
+    • Vorne/hinten neigen → fliegen<br>
+    • Links/rechts → drehen<br>
+    • Handy hoch/runter kippen → Höhe<br>
+    • Touch = landen
+  </div>
+  <div class="live" id="live">—</div>
+  <script>
+    const statusEl = document.getElementById('status');
+    const startBtn = document.getElementById('startBtn');
+    const liveEl = document.getElementById('live');
+    let ws = null, sending = false, lastProx = 10;
+
+    const params = new URLSearchParams(window.location.search);
+    const wsUrl = params.get('ws') || ('ws://' + location.hostname + ':8765/ws');
+
+    function setStatus(t, c) { statusEl.textContent = t; statusEl.className = c || ''; }
+
+    function connect() {
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => setStatus('Verbunden ✓', 'ok');
+      ws.onclose = () => { setStatus('Getrennt', 'error'); sending = false; startBtn.style.display = 'block'; };
+      ws.onerror = () => setStatus('Fehler', 'error');
+    }
+
+    function send(e) {
+      if (!ws || ws.readyState !== 1 || !sending) return;
+      const d = {
+        ax: e.accelerationIncludingGravity?.x ?? 0,
+        ay: e.accelerationIncludingGravity?.y ?? 0,
+        az: e.accelerationIncludingGravity?.z ?? 0,
+        alpha: e.alpha ?? 0, beta: e.beta ?? 0, gamma: e.gamma ?? 0,
+        proximity: lastProx, ts: Date.now()
+      };
+      ws.send(JSON.stringify(d));
+      liveEl.textContent = `β${d.beta.toFixed(0)} γ${d.gamma.toFixed(0)} α${d.alpha.toFixed(0)}`;
+    }
+
+    startBtn.onclick = async () => {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          if (await DeviceOrientationEvent.requestPermission() !== 'granted') {
+            setStatus('Berechtigung verweigert', 'error'); return;
+          }
+        } catch(e) { setStatus('Fehler', 'error'); return; }
+      }
+      window.addEventListener('deviceorientation', send, true);
+      window.addEventListener('devicemotion', send, true);
+      document.body.addEventListener('touchstart', () => lastProx = 1, {passive:true});
+      document.body.addEventListener('touchend', () => lastProx = 10, {passive:true});
+      sending = true; startBtn.style.display = 'none'; setStatus('Steuerung aktiv 🎮', 'ok');
+    };
+    connect();
+  </script>
+</body>
+</html>
