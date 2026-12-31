@@ -1,48 +1,45 @@
-# 🚁 Hubschrauber-Kinderspiel – Persische Buchstaben
+# 🚁 Hubschrauber – Persische Buchstaben lernen
 
-Kind sitzt im Cockpit, steuert den Hubschrauber mit dem **Handy** (Gyroskop + Accelerometer + Näherungssensor) und sammelt persische Buchstaben von Hochhaus-Dächern.
+Moderne **Python + PyQt6** Desktop-App für Kinder.
 
-## Schnellstart
+Das Kind sitzt im Hubschrauber-Cockpit, steuert mit dem **Handy** (Gyroskop + Accelerometer + Näherungssensor) und sammelt persische Buchstaben von Hochhaus-Dächern.
+
+## Features
+
+- Moderne, kindgerechte Qt-Oberfläche
+- Start-Screen
+- Animierter Rotor
+- Live-Stadt mit Hochhäusern und Buchstaben
+- QR-Code Verbindung zum Handy
+- Sprachausgabe (TTS) für persische Buchstaben
+- Tastatur-Fallback zum Testen
+
+## Installation & Start
 
 ```bash
-cd heli_game
 pip install -r requirements.txt
 python main.py
 ```
 
-1. Auf dem PC erscheint ein **QR-Code**.
-2. Mit dem Handy den QR-Code scannen (gleiche WLAN-Netzwerk!).
-3. Auf dem Handy „Sensoren starten“ drücken und Berechtigungen erlauben.
-4. Handy neigen → Hubschrauber fliegt.
-5. Hand nahe an die Oberseite des Handys halten → Landen versuchen.
+1. Auf dem PC erscheint der Start-Screen → **Spiel starten**
+2. QR-Code mit dem Handy scannen (gleiches WLAN)
+3. Auf dem Handy „Sensoren starten“ drücken
+4. Handy neigen → fliegen
+5. Hand nahe an die Oberseite → landen
 
 ## Steuerung
 
-### Handy (empfohlen)
-| Sensor              | Aktion                  |
-|---------------------|-------------------------|
-| Vorne neigen        | Vorwärts fliegen        |
-| Hinten neigen       | Bremsen / zurück        |
-| Links / Rechts      | Seitlich bewegen        |
-| Hand nahe (Proximity) | Landen versuchen     |
+| Handy                        | Aktion              |
+|-----------------------------|---------------------|
+| Vorne / Hinten neigen       | Vorwärts / Bremsen  |
+| Links / Rechts neigen       | Seitlich bewegen    |
+| Hand nahe (Proximity)       | Landen              |
 
-### Tastatur (Fallback zum Testen)
-- Pfeiltasten ↑↓←→
-- Leertaste = Landen
-- + / - = Höhe ändern
+**Tastatur:** Pfeiltasten + Leertaste (Landen) + `+`/`-` (Höhe)
 
-## Spielziel
-Oben wird ein persischer Buchstabe angezeigt und vorgelesen.  
-Fliege zu dem Hochhaus, das diesen Buchstaben auf dem Dach hat, und lande darauf.
+## Technik
 
-## Dateien
-- `main.py` – komplettes Spiel (Cockpit + Sensor-Server + TTS)
-- `city.py` – Hochhäuser + Buchstaben
-- `phone/index.html` – Handy-Sensor-Seite
-- `requirements.txt`
-
-## Tipps
-- PC und Handy müssen im **gleichen WLAN** sein.
-- Firewall: Port **8765** muss erreichbar sein.
-- iPhone: Safari verwenden und Bewegungszugriff erlauben.
-- Android: Chrome funktioniert in der Regel gut.
+- PyQt6 (moderne GUI)
+- aiohttp + WebSocket (Handy-Sensoren)
+- qrcode
+- pyttsx3 (Sprachausgabe)
