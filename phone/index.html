@@ -2,57 +2,112 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Hubschrauber Steuerung</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>🚁 Hubschrauber Steuerung</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      background: #1a237e;
+      background: linear-gradient(160deg, #0d1b4c 0%, #1a237e 40%, #283593 100%);
       color: white;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100vh;
       text-align: center;
       overflow: hidden;
+      padding: 20px;
+      touch-action: none;
     }
-    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
-    #status { font-size: 1.2rem; margin: 1rem; padding: 0.8rem 1.5rem; border-radius: 2rem; background: #333; }
-    #status.ok { background: #2e7d32; }
-    #status.error { background: #c62828; }
-    button {
-      font-size: 1.4rem;
-      padding: 1rem 2rem;
-      margin: 0.5rem;
+    h1 {
+      font-size: 2.1rem;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .sub {
+      font-size: 1rem;
+      opacity: 0.75;
+      margin-bottom: 1.8rem;
+    }
+    #status {
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: 0.7rem 1.6rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      margin-bottom: 1.5rem;
+      transition: all 0.3s;
+    }
+    #status.ok {
+      background: #2e7d32;
+      box-shadow: 0 0 20px rgba(46,125,50,0.5);
+    }
+    #status.error {
+      background: #c62828;
+    }
+    #startBtn {
+      font-size: 1.35rem;
+      font-weight: 700;
+      padding: 1.1rem 2.4rem;
       border: none;
-      border-radius: 1rem;
-      background: #ff9800;
-      color: black;
-      font-weight: bold;
+      border-radius: 1.2rem;
+      background: linear-gradient(180deg, #ffb74d, #f57c00);
+      color: #1a1200;
+      box-shadow: 0 8px 24px rgba(245,124,0,0.45);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
     }
-    .hint { font-size: 1rem; opacity: 0.8; margin-top: 1.5rem; max-width: 90%; }
+    #startBtn:active {
+      transform: scale(0.96);
+    }
+    .hints {
+      margin-top: 2.2rem;
+      max-width: 320px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      opacity: 0.85;
+      background: rgba(0,0,0,0.25);
+      padding: 1rem 1.2rem;
+      border-radius: 1rem;
+    }
+    .hints strong { color: #ffd54f; }
+    .live {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      opacity: 0.6;
+      font-family: monospace;
+    }
   </style>
 </head>
 <body>
   <h1>🚁 Hubschrauber</h1>
+  <div class="sub">Persische Buchstaben sammeln</div>
+
   <div id="status">Verbinde…</div>
+
   <button id="startBtn">Sensoren starten</button>
-  <p class="hint">
-    Telefon leicht vor/zurück und links/rechts neigen.<br>
-    Hand nahe an die Oberseite halten = landen / steigen.
-  </p>
+
+  <div class="hints">
+    <strong>So steuerst du:</strong><br>
+    • Handy vorne / hinten neigen → fliegen<br>
+    • Links / rechts neigen → drehen<br>
+    • Hand nahe an die Oberseite → landen<br>
+    • Oder Bildschirm berühren = landen
+  </div>
+
+  <div class="live" id="live">—</div>
 
   <script>
     const statusEl = document.getElementById('status');
     const startBtn = document.getElementById('startBtn');
+    const liveEl = document.getElementById('live');
     let ws = null;
     let sending = false;
+    let lastProx = 10;
 
-    // Get WebSocket URL from query string
     const params = new URLSearchParams(window.location.search);
-    const wsUrl = params.get('ws') || 'ws://' + location.hostname + ':8765';
+    const wsUrl = params.get('ws') || ('ws://' + location.hostname + ':8765/ws');
 
     function setStatus(text, cls) {
       statusEl.textContent = text;
@@ -63,10 +118,11 @@
       ws = new WebSocket(wsUrl);
       ws.onopen = () => setStatus('Verbunden ✓', 'ok');
       ws.onclose = () => {
-        setStatus('Getrennt – neu laden', 'error');
+        setStatus('Getrennt – Seite neu laden', 'error');
         sending = false;
+        startBtn.style.display = 'block';
       };
-      ws.onerror = () => setStatus('Fehler', 'error');
+      ws.onerror = () => setStatus('Verbindungsfehler', 'error');
     }
 
     function sendSensors(e) {
@@ -79,38 +135,46 @@
         alpha: e.alpha ?? 0,
         beta: e.beta ?? 0,
         gamma: e.gamma ?? 0,
-        proximity: window._lastProximity ?? 10,
+        proximity: lastProx,
         ts: Date.now()
       };
       ws.send(JSON.stringify(data));
+      liveEl.textContent = `β ${data.beta.toFixed(0)}°  γ ${data.gamma.toFixed(0)}°  prox ${lastProx.toFixed(1)}`;
     }
 
     startBtn.onclick = async () => {
-      // Request permission (iOS)
       if (typeof DeviceOrientationEvent !== 'undefined' &&
           typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const perm = await DeviceOrientationEvent.requestPermission();
-        if (perm !== 'granted') {
-          setStatus('Berechtigung verweigert', 'error');
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== 'granted') {
+            setStatus('Berechtigung verweigert', 'error');
+            return;
+          }
+        } catch (err) {
+          setStatus('Berechtigung fehlgeschlagen', 'error');
           return;
         }
       }
 
-      window.addEventListener('deviceorientation', sendSensors);
-      window.addEventListener('devicemotion', sendSensors);
+      window.addEventListener('deviceorientation', sendSensors, true);
+      window.addEventListener('devicemotion', sendSensors, true);
 
-      // Proximity (limited support)
       if ('ProximitySensor' in window) {
-        const sensor = new ProximitySensor();
-        sensor.addEventListener('reading', () => {
-          window._lastProximity = sensor.distance;
-        });
-        sensor.start();
+        try {
+          const sensor = new ProximitySensor({ frequency: 10 });
+          sensor.addEventListener('reading', () => { lastProx = sensor.distance; });
+          sensor.start();
+        } catch (e) {}
       }
+
+      // Touch-Fallback als "Nähe"
+      document.body.addEventListener('touchstart', () => { lastProx = 1; }, { passive: true });
+      document.body.addEventListener('touchend', () => { lastProx = 10; }, { passive: true });
 
       sending = true;
       startBtn.style.display = 'none';
-      setStatus('Steuerung aktiv', 'ok');
+      setStatus('Steuerung aktiv 🎮', 'ok');
     };
 
     connect();
