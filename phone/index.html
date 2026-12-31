@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Hubschrauber Steuerung</title>
+  <style>
+    body {
+      margin: 0;
+      background: #1a237e;
+      color: white;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      overflow: hidden;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    #status { font-size: 1.2rem; margin: 1rem; padding: 0.8rem 1.5rem; border-radius: 2rem; background: #333; }
+    #status.ok { background: #2e7d32; }
+    #status.error { background: #c62828; }
+    button {
+      font-size: 1.4rem;
+      padding: 1rem 2rem;
+      margin: 0.5rem;
+      border: none;
+      border-radius: 1rem;
+      background: #ff9800;
+      color: black;
+      font-weight: bold;
+    }
+    .hint { font-size: 1rem; opacity: 0.8; margin-top: 1.5rem; max-width: 90%; }
+  </style>
+</head>
+<body>
+  <h1>🚁 Hubschrauber</h1>
+  <div id="status">Verbinde…</div>
+  <button id="startBtn">Sensoren starten</button>
+  <p class="hint">
+    Telefon leicht vor/zurück und links/rechts neigen.<br>
+    Hand nahe an die Oberseite halten = landen / steigen.
+  </p>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const startBtn = document.getElementById('startBtn');
+    let ws = null;
+    let sending = false;
+
+    // Get WebSocket URL from query string
+    const params = new URLSearchParams(window.location.search);
+    const wsUrl = params.get('ws') || 'ws://' + location.hostname + ':8765';
+
+    function setStatus(text, cls) {
+      statusEl.textContent = text;
+      statusEl.className = cls || '';
+    }
+
+    function connect() {
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => setStatus('Verbunden ✓', 'ok');
+      ws.onclose = () => {
+        setStatus('Getrennt – neu laden', 'error');
+        sending = false;
+      };
+      ws.onerror = () => setStatus('Fehler', 'error');
+    }
+
+    function sendSensors(e) {
+      if (!ws || ws.readyState !== 1 || !sending) return;
+
+      const data = {
+        ax: e.accelerationIncludingGravity?.x ?? 0,
+        ay: e.accelerationIncludingGravity?.y ?? 0,
+        az: e.accelerationIncludingGravity?.z ?? 0,
+        alpha: e.alpha ?? 0,
+        beta: e.beta ?? 0,
+        gamma: e.gamma ?? 0,
+        proximity: window._lastProximity ?? 10,
+        ts: Date.now()
+      };
+      ws.send(JSON.stringify(data));
+    }
+
+    startBtn.onclick = async () => {
+      // Request permission (iOS)
+      if (typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm !== 'granted') {
+          setStatus('Berechtigung verweigert', 'error');
+          return;
+        }
+      }
+
+      window.addEventListener('deviceorientation', sendSensors);
+      window.addEventListener('devicemotion', sendSensors);
+
+      // Proximity (limited support)
+      if ('ProximitySensor' in window) {
+        const sensor = new ProximitySensor();
+        sensor.addEventListener('reading', () => {
+          window._lastProximity = sensor.distance;
+        });
+        sensor.start();
+      }
+
+      sending = true;
+      startBtn.style.display = 'none';
+      setStatus('Steuerung aktiv', 'ok');
+    };
+
+    connect();
+  </script>
+</body>
+</html>
