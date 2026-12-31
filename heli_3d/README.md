@@ -1,36 +1,41 @@
-# 🚁 3D Hubschrauber (Ursina Engine)
+# 🚁 3D Hubschrauber – Alle Features
 
-Echte 3D-Version des Kinderspiels.
+Echte 3D-Version mit **Ursina Engine**.
 
-## Features
+## Alle Features
 
-- **Ursina Engine** (Panda3D) – echte 3D-Stadt, Berge, Horizont
-- Freie Kamera / Third-Person-Ansicht hinter dem Hubschrauber
-- Handy-Sensoren über WebSocket (niedrige Latenz)
-- QR-Code Verbindung
-- Persische Buchstaben auf den Dächern
-- Motoren-Rotor-Animation
-- Tastatur-Fallback (WASD + Q/E + Leertaste)
+| Feature | Technik |
+|---------|---------|
+| Echte 3D-Stadt + Berge + Horizont | Ursina / Panda3D |
+| Freie Third-Person-Kamera | folgt dem Hubschrauber |
+| Handy-Sensoren (niedrige Latenz) | aiohttp WebSocket |
+| QR-Code Verbindung | qrcode |
+| **Motorensound** (Pitch ~ Speed) | pygame.mixer |
+| **Mikrofon Lip-Sync** | sounddevice + numpy |
+| Mund-Animation am Hubschrauber | reagiert auf Mic-Lautstärke |
+| Kamera-Shake bei Erfolg/Fehler | |
+| Partikel bei Sammlung | |
+| Persische Buchstaben + Wörter | |
+| TTS Sprachausgabe | pyttsx3 |
+| Tastatur-Fallback | WASD + Q/E + Space |
 
 ## Start
 
 ```bash
-cd heli_3d
 pip install -r requirements.txt
 python main.py
 ```
 
-1. QR-Code erscheint rechts oben
-2. Mit dem Handy scannen (gleiches WLAN)
-3. „Sensoren starten“ drücken
-4. Handy neigen → fliegen
+1. QR-Code rechts oben scannen (gleiches WLAN)
+2. Auf dem Handy „Sensoren starten“
+3. Handy neigen → fliegen
+4. Leertaste oder Touch → landen
+5. Ins Mikrofon sprechen → Mund am Hubschrauber öffnet sich
 
-## Steuerung
+## Tasten
 
-| Handy / Tastatur          | Aktion              |
-|--------------------------|---------------------|
-| Vorne neigen / W         | Vorwärts            |
-| Hinten neigen / S        | Bremsen             |
-| Links/Rechts / A D       | Drehen              |
-| Q / E                    | Höhe                |
-| Touch / Leertaste        | Landen              |
+- **WASD / Pfeile** – fliegen
+- **Q / E** – Höhe
+- **Leertaste** – landen
+- **R** – neues Ziel
+- **M** – Mikrofon neu starten
