@@ -1,45 +1,43 @@
-# 🚁 Hubschrauber – Persische Buchstaben lernen
+# 🚁 Hubschrauber – Persische Buchstaben & Wörter
 
 Moderne **Python + PyQt6** Desktop-App für Kinder.
 
-Das Kind sitzt im Hubschrauber-Cockpit, steuert mit dem **Handy** (Gyroskop + Accelerometer + Näherungssensor) und sammelt persische Buchstaben von Hochhaus-Dächern.
+## Features (alle Schritte)
 
-## Features
+- ✅ Moderne Qt-GUI mit Start-Screen
+- ✅ Level-System (1 = Buchstaben, 2–3 = Wörter)
+- ✅ Confetti + Erfolgs-Flash + Kamera-Shake
+- ✅ Persische Wörter (آب، بابا، مامان، …)
+- ✅ Handy-Sensor-Steuerung (Gyro + Accel + Proximity)
+- ✅ QR-Code Verbindung
+- ✅ Sprachausgabe (TTS)
+- ✅ Animierter Rotor
+- ✅ Tastatur-Fallback
+- ✅ PyInstaller-Build-Skripte für Windows EXE
 
-- Moderne, kindgerechte Qt-Oberfläche
-- Start-Screen
-- Animierter Rotor
-- Live-Stadt mit Hochhäusern und Buchstaben
-- QR-Code Verbindung zum Handy
-- Sprachausgabe (TTS) für persische Buchstaben
-- Tastatur-Fallback zum Testen
-
-## Installation & Start
+## Start
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-1. Auf dem PC erscheint der Start-Screen → **Spiel starten**
-2. QR-Code mit dem Handy scannen (gleiches WLAN)
-3. Auf dem Handy „Sensoren starten“ drücken
-4. Handy neigen → fliegen
-5. Hand nahe an die Oberseite → landen
+## Windows EXE bauen
+
+```bash
+build_exe.bat
+```
+oder
+```bash
+pyinstaller --onefile --windowed --name HubschrauberPersisch --add-data "phone;phone" main.py
+```
 
 ## Steuerung
 
 | Handy                        | Aktion              |
 |-----------------------------|---------------------|
 | Vorne / Hinten neigen       | Vorwärts / Bremsen  |
-| Links / Rechts neigen       | Seitlich bewegen    |
-| Hand nahe (Proximity)       | Landen              |
+| Links / Rechts neigen       | Seitlich            |
+| Hand nahe / Touch           | Landen              |
 
-**Tastatur:** Pfeiltasten + Leertaste (Landen) + `+`/`-` (Höhe)
-
-## Technik
-
-- PyQt6 (moderne GUI)
-- aiohttp + WebSocket (Handy-Sensoren)
-- qrcode
-- pyttsx3 (Sprachausgabe)
+**Tastatur:** Pfeiltasten + Leertaste + `+`/`-`
